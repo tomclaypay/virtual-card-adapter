@@ -14,7 +14,6 @@ import {
   GetVirtualOrderInfoDto
 } from './dto/request.dto'
 import { AuthApiError } from '@/modules/common/decorators/api-error-respone.decorator'
-import { ApiKeyAuthGuard } from '@/modules/resources/auth/auth-header-api-key.guard'
 
 @ApiTags('Internal')
 @Controller('internals/virtual')
@@ -22,7 +21,7 @@ export class VirtualInternalsController {
   constructor(private virtualInternalsService: VirtualInternalsService) {}
 
   @UsePipes(new ValidationPipe({ transform: true }))
-  @UseGuards(ApiKeyAuthGuard)
+  // @UseGuards(ApiKeyAuthGuard)
   @Get('get-order-info')
   @AuthApiError()
   async getDepositOrderDetail(
@@ -34,7 +33,7 @@ export class VirtualInternalsController {
   }
 
   @UsePipes(new ValidationPipe({ transform: true }))
-  @UseGuards(ApiKeyAuthGuard)
+  // @UseGuards(ApiKeyAuthGuard)
   @Post('create-collect-cash-order')
   @AuthApiError()
   async createCardOrder(
