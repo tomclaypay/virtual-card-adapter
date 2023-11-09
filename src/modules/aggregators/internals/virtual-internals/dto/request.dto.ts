@@ -5,10 +5,60 @@ export class GetVirtualOrderInfoDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
+  virtualBaseUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualApiKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPartnerCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPublicKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
   orderCode: string
 }
 
 export class CreateVirtualCollectCashOrderDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualBaseUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualApiKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPartnerCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPublicKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualAccountName: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualBankCode: string
+
   @ApiProperty()
   @IsString()
   @IsNotEmpty()

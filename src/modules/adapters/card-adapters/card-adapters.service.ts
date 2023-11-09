@@ -5,21 +5,17 @@ import { hashMd5Data, verifyData } from '@/utils/crypto'
 
 @Injectable()
 export class CardAdaptersService implements OnModuleInit {
-  private cardBaseUrl = ''
-  private cardPartnerCode = ''
-  private cardApiKey = ''
-  private cardPublicKey = ''
-
   constructor(private readonly configService: ConfigService) {}
 
   async onModuleInit() {
-    this.cardBaseUrl = this.configService.get('CARD_BASE_URL')
-    this.cardApiKey = this.configService.get('CARD_API_KEY')
-    this.cardPartnerCode = this.configService.get('CARD_PARTNER_CODE')
-    this.cardPublicKey = this.configService.get('CARD_PUBLIC_KEY')
+    console.log('CardAdaptersService')
   }
 
   async createPaymentOrder(
+    cardBaseUrl: string,
+    cardApiKey: string,
+    cardPartnerCode: string,
+    cardPublicKey: string,
     paymentMethodCode: string,
     transcode: string,
     orderDescription: string,
@@ -33,14 +29,14 @@ export class CardAdaptersService implements OnModuleInit {
     notifyUrl: string
   ) {
     try {
-      const url = `${this.cardBaseUrl}/bank-gate/api/v1/payment-order/create`
+      const url = `${cardBaseUrl}/bank-gate/api/v1/payment-order/create`
 
-      const dataToHash = `${transcode}${this.cardPartnerCode}${this.cardApiKey}`
+      const dataToHash = `${transcode}${cardPartnerCode}${cardApiKey}`
       const signature = await hashMd5Data(dataToHash)
 
       const payloadData = {
         transcode: transcode,
-        partnerCode: this.cardPartnerCode,
+        partnerCode: cardPartnerCode,
         serviceCode: 'PAYMENT',
         paymentMethodCode: paymentMethodCode,
         amount: amount,
@@ -69,9 +65,9 @@ export class CardAdaptersService implements OnModuleInit {
         )
       }
 
-      const signData = `${resData.data.transcode}${this.cardPartnerCode}${this.cardApiKey}`
+      const signData = `${resData.data.transcode}${cardPartnerCode}${cardApiKey}`
       const isValid = await verifyData(
-        this.cardPublicKey,
+        cardPublicKey,
         resData.data.responseSignature,
         signData
       )
@@ -97,16 +93,22 @@ export class CardAdaptersService implements OnModuleInit {
     }
   }
 
-  async getOrderInfo(transCode: string) {
+  async getOrderInfo(
+    cardBaseUrl: string,
+    cardApiKey: string,
+    cardPartnerCode: string,
+    cardPublicKey: string,
+    transCode: string
+  ) {
     try {
-      const url = `${this.cardBaseUrl}/bank-gate/api/v1/payment-order/check`
+      const url = `${cardBaseUrl}/bank-gate/api/v1/payment-order/check`
 
-      const dataToHash = `${transCode}${this.cardPartnerCode}${this.cardApiKey}`
+      const dataToHash = `${transCode}${cardPartnerCode}${cardApiKey}`
       const signature = await hashMd5Data(dataToHash)
 
       const payloadData = {
         transcode: transCode,
-        partnerCode: this.cardPartnerCode,
+        partnerCode: cardPartnerCode,
         serviceCode: 'PAYMENT',
         orderTranscode: transCode,
         requestSignature: signature
@@ -123,9 +125,9 @@ export class CardAdaptersService implements OnModuleInit {
         )
       }
 
-      const signData = `${resData.data.transcode}${this.cardPartnerCode}${this.cardApiKey}`
+      const signData = `${resData.data.transcode}${cardPartnerCode}${cardApiKey}`
       const isValid = await verifyData(
-        this.cardPublicKey,
+        cardPublicKey,
         resData.data.responseSignature,
         signData
       )

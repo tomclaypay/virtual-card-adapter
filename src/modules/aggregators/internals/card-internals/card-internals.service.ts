@@ -1,9 +1,4 @@
-import {
-  HttpException,
-  HttpStatus,
-  Injectable,
-  OnModuleInit
-} from '@nestjs/common'
+import { Injectable, OnModuleInit } from '@nestjs/common'
 import { CreateCardOrderDto, GetCardOrderInfoDto } from './dto/request.dto'
 import { CardAdaptersService } from '@/modules/adapters/card-adapters/card-adapters.service'
 
@@ -18,6 +13,10 @@ export class CardInternalsService implements OnModuleInit {
   async getCardOrderDetail(getCardOrderInfoDto: GetCardOrderInfoDto) {
     console.log(getCardOrderInfoDto)
     const orderInfoData = await this.cardAdaptersService.getOrderInfo(
+      getCardOrderInfoDto.cardBaseUrl,
+      getCardOrderInfoDto.cardApiKey,
+      getCardOrderInfoDto.cardPartnerCode,
+      getCardOrderInfoDto.cardPublicKey,
       getCardOrderInfoDto.orderCode
     )
 
@@ -27,6 +26,10 @@ export class CardInternalsService implements OnModuleInit {
   async createCardOrder(createCardOrderDto: CreateCardOrderDto) {
     const createdCardOrderData =
       await this.cardAdaptersService.createPaymentOrder(
+        createCardOrderDto.cardBaseUrl,
+        createCardOrderDto.cardApiKey,
+        createCardOrderDto.cardPartnerCode,
+        createCardOrderDto.cardPublicKey,
         createCardOrderDto.paymentMethodCode,
         createCardOrderDto.transcode,
         createCardOrderDto.orderDescription,

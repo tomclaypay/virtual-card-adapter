@@ -5,45 +5,39 @@ import { hashMd5Data, verifyData } from '@/utils/crypto'
 
 @Injectable()
 export class VirtualAdaptersService implements OnModuleInit {
-  private virtualBaseUrl = ''
-  private virtualPartnerCode = ''
-  private virtualApiKey = ''
-  private virtualPublicKey = ''
-  private virtualAccountName = ''
-  private virtualBankCode = ''
-
   constructor(private readonly configService: ConfigService) {}
 
   async onModuleInit() {
-    this.virtualBaseUrl = this.configService.get('VIRTUAL_BASE_URL')
-    this.virtualApiKey = this.configService.get('VIRTUAL_API_KEY')
-    this.virtualPartnerCode = this.configService.get('VIRTUAL_PARTNER_CODE')
-    this.virtualPublicKey = this.configService.get('VIRTUAL_PUBLIC_KEY')
-    this.virtualAccountName = this.configService.get('VIRTUAL_ACCOUNT_NAME')
-    this.virtualBankCode = this.configService.get('VIRTUAL_BANK_CODE')
+    console.log('VirtualAdaptersService')
   }
 
   async createCollectCashOrder(
+    virtualBaseUrl: string,
+    virtualApiKey: string,
+    virtualPartnerCode: string,
+    virtualPublicKey: string,
+    virtualAccountName: string,
+    virtualBankCode: string,
     transCode: string,
     orderDescription: string,
     amount: number,
     notifyUrl: string
   ) {
     try {
-      const url = `${this.virtualBaseUrl}/bank-gate/api/v1/order-collectcash/create`
+      const url = `${virtualBaseUrl}/bank-gate/api/v1/order-collectcash/create`
 
-      const dataToHash = `${transCode}${this.virtualPartnerCode}${this.virtualApiKey}`
+      const dataToHash = `${transCode}${virtualPartnerCode}${virtualApiKey}`
       const signature = await hashMd5Data(dataToHash)
       const extraInfo = 'extraInfo'
 
       const payloadData = {
         transcode: transCode,
-        partnerCode: this.virtualPartnerCode,
+        partnerCode: virtualPartnerCode,
         serviceCode: 'COLLECTCASH',
         orderDescription: orderDescription,
-        buyerFullname: this.virtualAccountName,
+        buyerFullname: virtualAccountName,
         amount: amount,
-        bankCode: this.virtualBankCode,
+        bankCode: virtualBankCode,
         notifyUrl: notifyUrl,
         extraInfo,
         requestSignature: signature
@@ -63,9 +57,9 @@ export class VirtualAdaptersService implements OnModuleInit {
         )
       }
 
-      const signData = `${resData.data.transcode}${this.virtualPartnerCode}${this.virtualApiKey}`
+      const signData = `${resData.data.transcode}${virtualPartnerCode}${virtualApiKey}`
       const isValid = await verifyData(
-        this.virtualPublicKey,
+        virtualPublicKey,
         resData.data.responseSignature,
         signData
       )
@@ -95,17 +89,23 @@ export class VirtualAdaptersService implements OnModuleInit {
     }
   }
 
-  async getCollectCashOrderInfo(transCode: string) {
+  async getCollectCashOrderInfo(
+    virtualBaseUrl: string,
+    virtualApiKey: string,
+    virtualPartnerCode: string,
+    virtualPublicKey: string,
+    transCode: string
+  ) {
     try {
-      const url = `${this.virtualBaseUrl}/bank-gate/api/v1/order-collectcash/check`
+      const url = `${virtualBaseUrl}/bank-gate/api/v1/order-collectcash/check`
 
-      const dataToHash = `${transCode}${this.virtualPartnerCode}${this.virtualApiKey}`
+      const dataToHash = `${transCode}${virtualPartnerCode}${virtualApiKey}`
       const signature = await hashMd5Data(dataToHash)
 
       const payloadData = {
         transcode: transCode,
         serviceCode: 'COLLECTCASH',
-        partnerCode: this.virtualPartnerCode,
+        partnerCode: virtualPartnerCode,
         orderTranscode: transCode,
         requestSignature: signature
       }
@@ -121,9 +121,9 @@ export class VirtualAdaptersService implements OnModuleInit {
         )
       }
 
-      const signData = `${resData.data.transcode}${this.virtualPartnerCode}${this.virtualApiKey}`
+      const signData = `${resData.data.transcode}${virtualPartnerCode}${virtualApiKey}`
       const isValid = await verifyData(
-        this.virtualPublicKey,
+        virtualPublicKey,
         resData.data.responseSignature,
         signData
       )

@@ -24,6 +24,10 @@ export class VirtualInternalsService implements OnModuleInit {
     console.log(getVirtualOrderInfoDto)
     const orderInfoData =
       await this.virtualAdaptersService.getCollectCashOrderInfo(
+        getVirtualOrderInfoDto.virtualBaseUrl,
+        getVirtualOrderInfoDto.virtualApiKey,
+        getVirtualOrderInfoDto.virtualPartnerCode,
+        getVirtualOrderInfoDto.virtualPublicKey,
         getVirtualOrderInfoDto.orderCode
       )
 
@@ -35,6 +39,12 @@ export class VirtualInternalsService implements OnModuleInit {
   ) {
     const createdVirtualOrderData =
       await this.virtualAdaptersService.createCollectCashOrder(
+        createVirtualCollectCashOrderDto.virtualBaseUrl,
+        createVirtualCollectCashOrderDto.virtualApiKey,
+        createVirtualCollectCashOrderDto.virtualPartnerCode,
+        createVirtualCollectCashOrderDto.virtualPublicKey,
+        createVirtualCollectCashOrderDto.virtualAccountName,
+        createVirtualCollectCashOrderDto.virtualBankCode,
         createVirtualCollectCashOrderDto.transcode,
         createVirtualCollectCashOrderDto.orderDescription,
         createVirtualCollectCashOrderDto.amount,
