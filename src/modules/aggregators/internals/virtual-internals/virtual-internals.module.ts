@@ -2,10 +2,11 @@ import { Module } from '@nestjs/common'
 import { VirtualInternalsController } from './virtual-internals.controller'
 import { VirtualInternalsService } from './virtual-internals.service'
 import { VirtualAdaptersModule } from '@/modules/adapters/virtual-adapters/virtual-adapters.module'
+import { ApiKeyStrategy } from '@/modules/common/strategies/api-key.strategy'
 
 @Module({
   imports: [VirtualAdaptersModule],
-  providers: [VirtualInternalsService],
+  providers: [VirtualInternalsService, ApiKeyStrategy],
   controllers: [VirtualInternalsController]
 })
 export class VirtualInternalsModule {}

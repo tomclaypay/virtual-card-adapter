@@ -6,7 +6,9 @@ import {
 } from '@nestjs/common'
 import {
   CreateVirtualCollectCashOrderDto,
-  GetVirtualOrderInfoDto
+  CreateVirtualPayCashOrderDto,
+  GetVirtualOrderInfoDto,
+  GetVirtualPayCashOrderInfoDto
 } from './dto/request.dto'
 import { VirtualAdaptersService } from '@/modules/adapters/virtual-adapters/virtual-adapters.service'
 
@@ -59,5 +61,46 @@ export class VirtualInternalsService implements OnModuleInit {
     }
 
     return createdVirtualOrderData.data
+  }
+
+  async createVirtualPayCashOrder(
+    createVirtualPayCashOrderDto: CreateVirtualPayCashOrderDto
+  ) {
+    const createdVirtualOrderData =
+      await this.virtualAdaptersService.createPayCashOrder(
+        createVirtualPayCashOrderDto.virtualBaseUrl,
+        createVirtualPayCashOrderDto.virtualApiKey,
+        createVirtualPayCashOrderDto.virtualPartnerCode,
+        createVirtualPayCashOrderDto.virtualPublicKey,
+        createVirtualPayCashOrderDto.transCode,
+        createVirtualPayCashOrderDto.bankCode,
+        createVirtualPayCashOrderDto.bankAccountNo,
+        createVirtualPayCashOrderDto.bankAccountName,
+        createVirtualPayCashOrderDto.amount,
+        createVirtualPayCashOrderDto.bankTransferContent
+      )
+
+    if (!createdVirtualOrderData.isSucceed) {
+      throw new HttpException(
+        createdVirtualOrderData.msg,
+        HttpStatus.BAD_REQUEST
+      )
+    }
+
+    return createdVirtualOrderData.data
+  }
+
+  async getPayCashOrderDetail(
+    getVirtualPayCashOrderInfoDto: GetVirtualPayCashOrderInfoDto
+  ) {
+    const orderInfoData = await this.virtualAdaptersService.getPayCashOrderInfo(
+      getVirtualPayCashOrderInfoDto.virtualBaseUrl,
+      getVirtualPayCashOrderInfoDto.virtualApiKey,
+      getVirtualPayCashOrderInfoDto.virtualPartnerCode,
+      getVirtualPayCashOrderInfoDto.virtualPublicKey,
+      getVirtualPayCashOrderInfoDto.orderCode
+    )
+
+    return orderInfoData
   }
 }

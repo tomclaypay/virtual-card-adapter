@@ -79,3 +79,82 @@ export class CreateVirtualCollectCashOrderDto {
   @IsNotEmpty()
   notifyUrl: string
 }
+
+export class CreateVirtualPayCashOrderDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualBaseUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualApiKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPartnerCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPublicKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  transCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  bankCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  bankAccountNo: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  bankAccountName: string
+
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
+  amount: number
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  bankTransferContent: string
+}
+
+export class GetVirtualPayCashOrderInfoDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualBaseUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualApiKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPartnerCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualPublicKey: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  orderCode: string
+}

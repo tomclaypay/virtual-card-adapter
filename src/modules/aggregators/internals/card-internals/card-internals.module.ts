@@ -3,10 +3,11 @@ import { CardAdaptersModule } from '@/modules/adapters/card-adapters/card-adapte
 
 import { CardInternalsController } from './card-internals.controller'
 import { CardInternalsService } from './card-internals.service'
+import { ApiKeyStrategy } from '@/modules/common/strategies/api-key.strategy'
 
 @Module({
   imports: [CardAdaptersModule],
-  providers: [CardInternalsService],
+  providers: [CardInternalsService, ApiKeyStrategy],
   controllers: [CardInternalsController]
 })
 export class CardInternalsModule {}

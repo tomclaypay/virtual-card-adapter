@@ -145,6 +145,139 @@ export class VirtualAdaptersService implements OnModuleInit {
     }
   }
 
+  async createPayCashOrder(
+    virtualBaseUrl: string,
+    virtualApiKey: string,
+    virtualPartnerCode: string,
+    virtualPublicKey: string,
+    transCode: string,
+    bankCode: string,
+    bankAccountNo: string,
+    bankAccountName: string,
+    amount: number,
+    bankTransferContent: string
+  ) {
+    try {
+      const url = `${virtualBaseUrl}/bank-gate/api/v1/order-paycash/create`
+
+      const dataToHash = `${transCode}${virtualPartnerCode}${virtualApiKey}`
+      const signature = await hashMd5Data(dataToHash)
+      const extraInfo = 'extraInfo'
+
+      const payloadData = {
+        transcode: transCode,
+        partnerCode: virtualPartnerCode,
+        serviceCode: 'PAYCASH',
+        amount: amount,
+        bankCode,
+        bankAccountNo,
+        bankAccountName,
+        bankTransferContent,
+        extraInfo,
+        requestSignature: signature
+      }
+
+      const resData = await this.fetchApi(url, JSON.stringify(payloadData))
+      console.log('resData', resData)
+
+      if (!resData.isSucceed) {
+        throw new Error(resData.msg)
+      }
+
+      if (resData.data.responseCode != 1) {
+        throw new Error(
+          `Error code: ${resData.data.responseCode} - ${resData.data.responseMessage}`
+        )
+      }
+
+      const signData = `${resData.data.transcode}${virtualPartnerCode}${virtualApiKey}`
+      const isValid = await verifyData(
+        virtualPublicKey,
+        resData.data.responseSignature,
+        signData
+      )
+      if (!isValid) {
+        throw new Error('Invalid response')
+      }
+
+      return {
+        isSucceed: true,
+        msg: 'Succeed',
+        data: {
+          transCode: resData.data.transcode,
+          bankCode: resData.data.bankCode,
+          bankAccountNo: resData.data.bankAccountNo,
+          bankAccountName: resData.data.bankAccountName,
+          bankTransferContent: resData.data.bankTransferContent,
+          amount: resData.data.amount
+        }
+      }
+    } catch (error) {
+      // console.log('createOrder Error', error)
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
+  async getPayCashOrderInfo(
+    virtualBaseUrl: string,
+    virtualApiKey: string,
+    virtualPartnerCode: string,
+    virtualPublicKey: string,
+    transCode: string
+  ) {
+    try {
+      const url = `${virtualBaseUrl}/bank-gate/api/v1/order-paycash/check`
+
+      const dataToHash = `${transCode}${virtualPartnerCode}${virtualApiKey}`
+      const signature = await hashMd5Data(dataToHash)
+
+      const payloadData = {
+        transcode: transCode,
+        serviceCode: 'PAYCASH',
+        partnerCode: virtualPartnerCode,
+        orderTranscode: transCode,
+        requestSignature: signature
+      }
+
+      const resData = await this.fetchApi(url, JSON.stringify(payloadData))
+      if (!resData.isSucceed) {
+        throw new Error(resData.msg)
+      }
+
+      if (resData.data.responseCode != 1) {
+        throw new Error(
+          `Error code: ${resData.data.responseCode} - ${resData.data.responseMessage}`
+        )
+      }
+
+      const signData = `${resData.data.transcode}${virtualPartnerCode}${virtualApiKey}`
+      const isValid = await verifyData(
+        virtualPublicKey,
+        resData.data.responseSignature,
+        signData
+      )
+      if (!isValid) {
+        throw new Error('Invalid response')
+      }
+
+      return {
+        isSucceed: true,
+        msg: 'Succeed',
+        data: resData.data
+      }
+    } catch (error) {
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
   private async fetchApi(url: string, data: string) {
     try {
       const apiRes = await fetch(url, {

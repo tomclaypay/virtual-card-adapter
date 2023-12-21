@@ -7,23 +7,25 @@ import {
   UsePipes,
   ValidationPipe
 } from '@nestjs/common'
-import { ApiTags } from '@nestjs/swagger'
+import { ApiHeader, ApiTags } from '@nestjs/swagger'
 import { VirtualInternalsService } from './virtual-internals.service'
 import {
   CreateVirtualCollectCashOrderDto,
-  GetVirtualOrderInfoDto
+  CreateVirtualPayCashOrderDto,
+  GetVirtualOrderInfoDto,
+  GetVirtualPayCashOrderInfoDto
 } from './dto/request.dto'
-import { AuthApiError } from '@/modules/common/decorators/api-error-respone.decorator'
+import { ApiKeyAuthGuard } from '@/modules/common/guards/api-key-auth.guard'
 
 @ApiTags('Internal')
+@ApiHeader({ name: 'X-API-KEY' })
 @Controller('internals/virtual')
 export class VirtualInternalsController {
   constructor(private virtualInternalsService: VirtualInternalsService) {}
 
   @UsePipes(new ValidationPipe({ transform: true }))
-  // @UseGuards(ApiKeyAuthGuard)
+  @UseGuards(ApiKeyAuthGuard)
   @Get('get-order-info')
-  @AuthApiError()
   async getDepositOrderDetail(
     @Body() getVirtualOrderInfoDto: GetVirtualOrderInfoDto
   ) {
@@ -33,14 +35,35 @@ export class VirtualInternalsController {
   }
 
   @UsePipes(new ValidationPipe({ transform: true }))
-  // @UseGuards(ApiKeyAuthGuard)
+  @UseGuards(ApiKeyAuthGuard)
   @Post('create-collect-cash-order')
-  @AuthApiError()
-  async createCardOrder(
+  async createCollectCashOrder(
     @Body() createVirtualCollectCashOrderDto: CreateVirtualCollectCashOrderDto
   ) {
     return this.virtualInternalsService.createVirtualCollectCashOrder(
       createVirtualCollectCashOrderDto
+    )
+  }
+
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(ApiKeyAuthGuard)
+  @Post('create-pay-cash-order')
+  async createPayCashOrder(
+    @Body() createVirtualPayCashOrderDto: CreateVirtualPayCashOrderDto
+  ) {
+    return this.virtualInternalsService.createVirtualPayCashOrder(
+      createVirtualPayCashOrderDto
+    )
+  }
+
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(ApiKeyAuthGuard)
+  @Get('get-pay-cash-order-info')
+  async getPayCashOrderDetail(
+    @Body() getVirtualPayCashOrderInfoDto: GetVirtualPayCashOrderInfoDto
+  ) {
+    return this.virtualInternalsService.getPayCashOrderDetail(
+      getVirtualPayCashOrderInfoDto
     )
   }
 }
