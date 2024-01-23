@@ -25,7 +25,7 @@ export class VirtualInternalsController {
 
   @UsePipes(new ValidationPipe({ transform: true }))
   @UseGuards(ApiKeyAuthGuard)
-  @Get('get-order-info')
+  @Post('get-order-info')
   async getDepositOrderDetail(
     @Body() getVirtualOrderInfoDto: GetVirtualOrderInfoDto
   ) {
@@ -58,7 +58,7 @@ export class VirtualInternalsController {
 
   @UsePipes(new ValidationPipe({ transform: true }))
   @UseGuards(ApiKeyAuthGuard)
-  @Get('get-pay-cash-order-info')
+  @Post('get-pay-cash-order-info')
   async getPayCashOrderDetail(
     @Body() getVirtualPayCashOrderInfoDto: GetVirtualPayCashOrderInfoDto
   ) {
