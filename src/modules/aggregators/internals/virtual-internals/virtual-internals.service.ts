@@ -77,7 +77,8 @@ export class VirtualInternalsService implements OnModuleInit {
         createVirtualPayCashOrderDto.bankAccountNo,
         createVirtualPayCashOrderDto.bankAccountName,
         createVirtualPayCashOrderDto.amount,
-        createVirtualPayCashOrderDto.bankTransferContent
+        createVirtualPayCashOrderDto.bankTransferContent,
+        createVirtualPayCashOrderDto.notifyUrl
       )
 
     if (!createdVirtualOrderData.isSucceed) {

@@ -130,6 +130,11 @@ export class CreateVirtualPayCashOrderDto {
   @IsString()
   @IsNotEmpty()
   bankTransferContent: string
+
+  @ApiProperty()
+  @IsUrl()
+  @IsNotEmpty()
+  notifyUrl: string
 }
 
 export class GetVirtualPayCashOrderInfoDto {

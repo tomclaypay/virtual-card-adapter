@@ -155,7 +155,8 @@ export class VirtualAdaptersService implements OnModuleInit {
     bankAccountNo: string,
     bankAccountName: string,
     amount: number,
-    bankTransferContent: string
+    bankTransferContent: string,
+    notifyUrl: string
   ) {
     try {
       const url = `${virtualBaseUrl}/bank-gate/api/v1/order-paycash/create`
@@ -174,7 +175,8 @@ export class VirtualAdaptersService implements OnModuleInit {
         bankAccountName,
         bankTransferContent,
         extraInfo,
-        requestSignature: signature
+        requestSignature: signature,
+        notifyUrl
       }
 
       const resData = await this.fetchApi(url, JSON.stringify(payloadData))
