@@ -50,7 +50,8 @@ export class VirtualInternalsService implements OnModuleInit {
         createVirtualCollectCashOrderDto.transcode,
         createVirtualCollectCashOrderDto.orderDescription,
         createVirtualCollectCashOrderDto.amount,
-        createVirtualCollectCashOrderDto.notifyUrl
+        createVirtualCollectCashOrderDto.notifyUrl,
+        createVirtualCollectCashOrderDto.extraInfo
       )
 
     if (!createdVirtualOrderData.isSucceed) {
@@ -78,7 +79,8 @@ export class VirtualInternalsService implements OnModuleInit {
         createVirtualPayCashOrderDto.bankAccountName,
         createVirtualPayCashOrderDto.amount,
         createVirtualPayCashOrderDto.bankTransferContent,
-        createVirtualPayCashOrderDto.notifyUrl
+        createVirtualPayCashOrderDto.notifyUrl,
+        createVirtualPayCashOrderDto.extraInfo
       )
 
     if (!createdVirtualOrderData.isSucceed) {

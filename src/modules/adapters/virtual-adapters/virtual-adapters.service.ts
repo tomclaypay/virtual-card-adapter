@@ -21,14 +21,14 @@ export class VirtualAdaptersService implements OnModuleInit {
     transCode: string,
     orderDescription: string,
     amount: number,
-    notifyUrl: string
+    notifyUrl: string,
+    extraInfo: string
   ) {
     try {
       const url = `${virtualBaseUrl}/bank-gate/api/v1/order-collectcash/create`
 
       const dataToHash = `${transCode}${virtualPartnerCode}${virtualApiKey}`
       const signature = await hashMd5Data(dataToHash)
-      const extraInfo = 'extraInfo'
 
       const payloadData = {
         transcode: transCode,
@@ -39,7 +39,7 @@ export class VirtualAdaptersService implements OnModuleInit {
         amount: amount,
         bankCode: virtualBankCode,
         notifyUrl: notifyUrl,
-        extraInfo,
+        extraInfo: extraInfo || 'extraInfo',
         requestSignature: signature
       }
       // console.log(payloadData)
@@ -156,14 +156,14 @@ export class VirtualAdaptersService implements OnModuleInit {
     bankAccountName: string,
     amount: number,
     bankTransferContent: string,
-    notifyUrl: string
+    notifyUrl: string,
+    extraInfo: string
   ) {
     try {
       const url = `${virtualBaseUrl}/bank-gate/api/v1/order-paycash/create`
 
       const dataToHash = `${transCode}${virtualPartnerCode}${virtualApiKey}`
       const signature = await hashMd5Data(dataToHash)
-      const extraInfo = 'extraInfo'
 
       const payloadData = {
         transcode: transCode,
@@ -174,7 +174,7 @@ export class VirtualAdaptersService implements OnModuleInit {
         bankAccountNo,
         bankAccountName,
         bankTransferContent,
-        extraInfo,
+        extraInfo: extraInfo || 'extraInfo',
         requestSignature: signature,
         notifyUrl
       }
