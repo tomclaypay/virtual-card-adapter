@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsNumber, IsString, IsUrl } from 'class-validator'
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUrl
+} from 'class-validator'
 import { ApiProperty } from '@nestjs/swagger'
 
 export class GetVirtualOrderInfoDto {
@@ -78,6 +84,11 @@ export class CreateVirtualCollectCashOrderDto {
   @IsUrl()
   @IsNotEmpty()
   notifyUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  extraInfo?: string
 }
 
 export class CreateVirtualPayCashOrderDto {
@@ -130,6 +141,16 @@ export class CreateVirtualPayCashOrderDto {
   @IsString()
   @IsNotEmpty()
   bankTransferContent: string
+
+  @ApiProperty()
+  @IsUrl()
+  @IsNotEmpty()
+  notifyUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  extraInfo?: string
 }
 
 export class GetVirtualPayCashOrderInfoDto {
