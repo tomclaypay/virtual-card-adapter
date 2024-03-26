@@ -61,7 +61,7 @@ export class VirtualInternalsController {
   @UseGuards(ApiKeyAuthGuard)
   @Post('create-virtual-payment-order')
   async createVirtualPaymentOrder(
-    createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
+    @Body() createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
   ) {
     return this.virtualInternalsService.createVirtualPaymentOrder(
       createVirtualPaymentOrderDto
