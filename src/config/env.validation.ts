@@ -10,5 +10,6 @@ export const validationSchema = Joi.object({
     .trim()
     .valid('development', 'testing', 'staging', 'production')
     .default('development'),
-  API_KEYS: Joi.string().trim().empty(false).required()
+  API_KEYS: Joi.string().trim().empty(false).required(),
+  DATABASE_URL: Joi.string().trim().empty(false).required()
 })

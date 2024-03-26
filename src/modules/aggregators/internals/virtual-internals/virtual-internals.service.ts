@@ -5,6 +5,7 @@ import {
   OnModuleInit
 } from '@nestjs/common'
 import {
+  CreatePayoutOrderDto,
   CreateVirtualCollectCashOrderDto,
   CreateVirtualPayCashOrderDto,
   CreateVirtualPaymentOrderDto,
@@ -12,11 +13,13 @@ import {
   GetVirtualPayCashOrderInfoDto
 } from './dto/request.dto'
 import { VirtualAdaptersService } from '@/modules/adapters/virtual-adapters/virtual-adapters.service'
+import { LinkService } from '@/modules/resources/link/link.service'
 
 @Injectable()
 export class VirtualInternalsService implements OnModuleInit {
   constructor(
-    private readonly virtualAdaptersService: VirtualAdaptersService
+    private readonly virtualAdaptersService: VirtualAdaptersService,
+    private readonly linkService: LinkService
   ) {}
 
   async onModuleInit() {
@@ -93,10 +96,14 @@ export class VirtualInternalsService implements OnModuleInit {
 
     return createdVirtualOrderData.data
   }
-
+  //Xendit
   async createVirtualPaymentOrder(
     createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
   ) {
+    await this.linkService.createLink({
+      callbackUrl: createVirtualPaymentOrderDto.callbackUrl,
+      ref: createVirtualPaymentOrderDto.referenceId
+    })
     const createdVirtualOrderData =
       await this.virtualAdaptersService.createVirtualPaymentOrder(
         createVirtualPaymentOrderDto.amount,
@@ -116,6 +123,32 @@ export class VirtualInternalsService implements OnModuleInit {
     }
 
     return createdVirtualOrderData.data
+  }
+
+  async createPayout(createPayoutOrderDto: CreatePayoutOrderDto) {
+    await this.linkService.createLink({
+      callbackUrl: createPayoutOrderDto.callbackUrl,
+      ref: createPayoutOrderDto.referenceId
+    })
+    const createdPayoutOrderData =
+      await this.virtualAdaptersService.createPayout(
+        createPayoutOrderDto.amount,
+        createPayoutOrderDto.customerId,
+        createPayoutOrderDto.referenceId,
+        createPayoutOrderDto.extraInfo,
+        createPayoutOrderDto.channelCode,
+        createPayoutOrderDto.bankAccountName,
+        createPayoutOrderDto.bankAccountNo
+      )
+
+    if (!createdPayoutOrderData.isSucceed) {
+      throw new HttpException(
+        createdPayoutOrderData.msg,
+        HttpStatus.BAD_REQUEST
+      )
+    }
+
+    return createdPayoutOrderData.data
   }
 
   async getPayCashOrderDetail(
