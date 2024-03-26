@@ -19,7 +19,7 @@ export class HandleVirtualWebhookDto {
   business_id: string
 
   @ApiProperty()
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
   created: string
 
