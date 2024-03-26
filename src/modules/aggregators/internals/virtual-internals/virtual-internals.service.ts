@@ -7,6 +7,7 @@ import {
 import {
   CreateVirtualCollectCashOrderDto,
   CreateVirtualPayCashOrderDto,
+  CreateVirtualPaymentOrderDto,
   GetVirtualOrderInfoDto,
   GetVirtualPayCashOrderInfoDto
 } from './dto/request.dto'
@@ -81,6 +82,30 @@ export class VirtualInternalsService implements OnModuleInit {
         createVirtualPayCashOrderDto.bankTransferContent,
         createVirtualPayCashOrderDto.notifyUrl,
         createVirtualPayCashOrderDto.extraInfo
+      )
+
+    if (!createdVirtualOrderData.isSucceed) {
+      throw new HttpException(
+        createdVirtualOrderData.msg,
+        HttpStatus.BAD_REQUEST
+      )
+    }
+
+    return createdVirtualOrderData.data
+  }
+
+  async createVirtualPaymentOrder(
+    createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
+  ) {
+    const createdVirtualOrderData =
+      await this.virtualAdaptersService.createVirtualPaymentOrder(
+        createVirtualPaymentOrderDto.amount,
+        createVirtualPaymentOrderDto.currency,
+        createVirtualPaymentOrderDto.customerId,
+        createVirtualPaymentOrderDto.referenceId,
+        createVirtualPaymentOrderDto.extraInfo,
+        createVirtualPaymentOrderDto.channelCode,
+        createVirtualPaymentOrderDto.virtualAccountName
       )
 
     if (!createdVirtualOrderData.isSucceed) {

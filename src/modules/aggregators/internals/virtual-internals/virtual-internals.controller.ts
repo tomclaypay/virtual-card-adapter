@@ -12,6 +12,7 @@ import { VirtualInternalsService } from './virtual-internals.service'
 import {
   CreateVirtualCollectCashOrderDto,
   CreateVirtualPayCashOrderDto,
+  CreateVirtualPaymentOrderDto,
   GetVirtualOrderInfoDto,
   GetVirtualPayCashOrderInfoDto
 } from './dto/request.dto'
@@ -53,6 +54,17 @@ export class VirtualInternalsController {
   ) {
     return this.virtualInternalsService.createVirtualPayCashOrder(
       createVirtualPayCashOrderDto
+    )
+  }
+
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(ApiKeyAuthGuard)
+  @Post('create-virtual-payment-order')
+  async createVirtualPaymentOrder(
+    createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
+  ) {
+    return this.virtualInternalsService.createVirtualPaymentOrder(
+      createVirtualPaymentOrderDto
     )
   }
 

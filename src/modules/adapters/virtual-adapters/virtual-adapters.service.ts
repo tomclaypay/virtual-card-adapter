@@ -5,10 +5,12 @@ import { hashMd5Data, verifyData } from '@/utils/crypto'
 
 @Injectable()
 export class VirtualAdaptersService implements OnModuleInit {
+  private token = ''
   constructor(private readonly configService: ConfigService) {}
 
   async onModuleInit() {
     console.log('VirtualAdaptersService')
+    this.token = this.configService.get('TOKEN_XENDIT')
   }
 
   async createCollectCashOrder(
@@ -224,6 +226,70 @@ export class VirtualAdaptersService implements OnModuleInit {
     }
   }
 
+  async createVirtualPaymentOrder(
+    amount: number,
+    currency: string,
+    customerId: string,
+    referenceId: string,
+    extraInfo: string,
+    channelCode: string,
+    virtualAccountName: string
+  ) {
+    try {
+      const url = `https://api.xendit.co/payment_requests`
+
+      const payloadData = {
+        amount: amount,
+        currency,
+        customer_id: customerId,
+        reference_id: referenceId,
+        payment_method: {
+          type: 'VIRTUAL_ACCOUNT',
+          reusability: 'ONE_TIME_USE',
+          virtual_account: {
+            channel_code: channelCode,
+            channel_properties: {
+              customer_name: virtualAccountName
+            }
+          }
+        },
+        description: extraInfo || 'extraInfo'
+      }
+
+      const resData = await this.fetchApi(url, JSON.stringify(payloadData))
+      console.log('resData', resData)
+
+      if (!resData.isSucceed) {
+        throw new Error(resData.msg)
+      }
+
+      if (resData.data.responseCode != 1) {
+        throw new Error(
+          `Error code: ${resData.data.responseCode} - ${resData.data.responseMessage}`
+        )
+      }
+
+      return {
+        isSucceed: true,
+        msg: 'Succeed',
+        data: {
+          transCode: resData.data.transcode,
+          bankCode: resData.data.bankCode,
+          bankAccountNo: resData.data.bankAccountNo,
+          bankAccountName: resData.data.bankAccountName,
+          bankTransferContent: resData.data.bankTransferContent,
+          amount: resData.data.amount
+        }
+      }
+    } catch (error) {
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
   async getPayCashOrderInfo(
     virtualBaseUrl: string,
     virtualApiKey: string,
@@ -292,6 +358,34 @@ export class VirtualAdaptersService implements OnModuleInit {
 
       const resData = await apiRes.json()
       // console.log('resData', resData)
+
+      return {
+        isSucceed: true,
+        msg: 'succeed',
+        data: resData
+      }
+    } catch (error) {
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
+  private async fetchXenditApi(url: string, data: string) {
+    try {
+      const apiRes = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-type': 'application/json',
+          Authorization: 'Basic' + this.token
+        },
+        body: data
+      })
+
+      const resData = await apiRes.json()
+      console.log('resData', resData)
 
       return {
         isSucceed: true,
