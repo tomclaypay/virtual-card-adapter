@@ -256,7 +256,10 @@ export class VirtualAdaptersService implements OnModuleInit {
         description: extraInfo || 'extraInfo'
       }
 
-      const resData = await this.fetchApi(url, JSON.stringify(payloadData))
+      const resData = await this.fetchXenditApi(
+        url,
+        JSON.stringify(payloadData)
+      )
       console.log('resData', resData)
 
       if (!resData.isSucceed) {
