@@ -266,21 +266,19 @@ export class VirtualAdaptersService implements OnModuleInit {
         throw new Error(resData.msg)
       }
 
-      if (resData.data.responseCode != 1) {
-        throw new Error(
-          `Error code: ${resData.data.responseCode} - ${resData.data.responseMessage}`
-        )
-      }
-
       return {
         isSucceed: true,
         msg: 'Succeed',
         data: {
-          transCode: resData.data.transcode,
-          bankCode: resData.data.bankCode,
-          bankAccountNo: resData.data.bankAccountNo,
-          bankAccountName: resData.data.bankAccountName,
-          bankTransferContent: resData.data.bankTransferContent,
+          transCode: resData.data.reference_id,
+          bankCode: resData.data.payment_method.virtual_account.channel_code,
+          bankAccountNo:
+            resData.data.payment_method.virtual_account.channel_properties
+              .virtual_account_number,
+          bankAccountName:
+            resData.data.payment_method.virtual_account.channel_properties
+              .customer_name,
+          bankTransferContent: resData.data.description,
           amount: resData.data.amount
         }
       }
@@ -382,7 +380,7 @@ export class VirtualAdaptersService implements OnModuleInit {
         method: 'POST',
         headers: {
           'Content-type': 'application/json',
-          Authorization: 'Basic' + this.token
+          Authorization: 'Basic ' + this.token
         },
         body: data
       })
