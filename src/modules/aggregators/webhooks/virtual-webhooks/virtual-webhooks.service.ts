@@ -31,8 +31,8 @@ export class VirtualWebhooksService {
         ? `${link.ref}${link.paymentRequestId}`
         : `${link.ref}${link.payoutId}`
 
-      const responseSignature = await signData(this.webhookPrivateKey, data)
-      await this.sendCallback('http://localhost:8080/webhooks/virtual/xendit', {
+      const responseSignature = signData(this.webhookPrivateKey, data)
+      await this.sendCallback(link.callbackUrl, {
         ...handleVirtualWebhookDto,
         responseSignature: responseSignature
       })
