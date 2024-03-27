@@ -32,6 +32,7 @@ export class VirtualWebhooksService {
         : `${link.ref}${link.payoutId}`
 
       console.log('data', data)
+      console.log('webhookPrivateKey', this.webhookPrivateKey)
       const responseSignature = signData(this.webhookPrivateKey, data)
       await this.sendCallback(link.callbackUrl, {
         ...handleVirtualWebhookDto,
