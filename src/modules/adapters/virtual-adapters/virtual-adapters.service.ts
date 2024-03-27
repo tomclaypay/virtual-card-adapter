@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import fetch from 'node-fetch'
 import { hashMd5Data, verifyData } from '@/utils/crypto'
 import { generateVietQRURL } from '@/utils/common'
+import { find } from 'lodash'
 
 @Injectable()
 export class VirtualAdaptersService implements OnModuleInit {
@@ -323,12 +324,17 @@ export class VirtualAdaptersService implements OnModuleInit {
         throw new Error(resData.msg)
       }
 
+      const bank = await this.getAvailableVirtualAccountBank(
+        resData.data.payment_method.virtual_account.channel_code
+      )
+
       return {
         isSucceed: true,
         msg: 'Succeed',
         data: {
           transCode: resData.data.reference_id,
           bankCode: resData.data.payment_method.virtual_account.channel_code,
+          bankName: bank.name,
           bankAccountNo:
             resData.data.payment_method.virtual_account.channel_properties
               .virtual_account_number,
@@ -409,6 +415,31 @@ export class VirtualAdaptersService implements OnModuleInit {
         msg: error.message,
         data: {}
       }
+    }
+  }
+
+  async getAvailableVirtualAccountBank(code: string) {
+    try {
+      const apiRes = await fetch(
+        'https://api.xendit.co/available_virtual_account_banks',
+        {
+          method: 'GET',
+          headers: {
+            'Content-type': 'application/json',
+            Authorization: 'Basic ' + this.token
+          }
+        }
+      )
+
+      const resData = await apiRes.json()
+
+      if (!resData.isSucceed) {
+        throw new Error(resData.msg)
+      }
+
+      return find(resData.data, (x) => x.code === code)
+    } catch (error) {
+      return {}
     }
   }
   //
