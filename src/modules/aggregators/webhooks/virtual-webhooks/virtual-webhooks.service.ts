@@ -4,15 +4,19 @@ import { HandleVirtualWebhookDto } from './dto/request.dto'
 import { fibonacci, sleep } from '@/utils/common'
 import fetch from 'node-fetch'
 import { LinkService } from '@/modules/resources/link/link.service'
+import { signData } from '@/utils/crypto'
 
 @Injectable()
 export class VirtualWebhooksService {
+  private webhookPrivateKey = ''
   constructor(
     private readonly configService: ConfigService,
     private linkService: LinkService
   ) {}
 
-  async onModuleInit() {}
+  async onModuleInit() {
+    this.webhookPrivateKey = this.configService.get('WEBHOOK_PRIVATE_KEY')
+  }
 
   async handleVirtualWebhook(handleVirtualWebhookDto: HandleVirtualWebhookDto) {
     try {
@@ -20,7 +24,19 @@ export class VirtualWebhooksService {
       const link = await this.linkService.getLink(
         handleVirtualWebhookDto.data['reference_id']
       )
-      await this.sendCallback(link.callbackUrl, handleVirtualWebhookDto)
+      if (!link) {
+        return
+      }
+      const responseSignature = signData(
+        this.webhookPrivateKey,
+        link.paymentRequestId
+          ? `${link.ref}${link.paymentRequestId}`
+          : `${link.ref}${link.payoutId}`
+      )
+      await this.sendCallback(link.callbackUrl, {
+        ...handleVirtualWebhookDto,
+        responseSignature: responseSignature
+      })
       return {
         isSucceed: true,
         msg: 'Succeed',
@@ -52,7 +68,7 @@ export class VirtualWebhooksService {
           })
 
           if (resData.ok) {
-            await this.linkService.deleteLink(data.data['reference_id'])
+            // await this.linkService.deleteLink(data.data['reference_id'])
             console.log('Send callback succeed.')
             return
           }

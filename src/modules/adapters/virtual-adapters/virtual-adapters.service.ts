@@ -12,7 +12,7 @@ export class VirtualAdaptersService implements OnModuleInit {
 
   async onModuleInit() {
     console.log('VirtualAdaptersService')
-    this.token = this.configService.get('TOKEN_XENDIT')
+    this.token = this.configService.get('XENDIT_TOKEN')
   }
 
   async createCollectCashOrder(
@@ -345,7 +345,9 @@ export class VirtualAdaptersService implements OnModuleInit {
               .virtual_account_number,
             resData.data.amount,
             virtualAccountName
-          )
+          ),
+          paymentRequestId: resData.data.id,
+          paymentMethodId: resData.data.payment_method.id
         }
       }
     } catch (error) {
@@ -401,7 +403,8 @@ export class VirtualAdaptersService implements OnModuleInit {
             resData.data.payment_method.virtual_account.channel_properties
               .customer_name,
           bankTransferContent: resData.data.description,
-          amount: resData.data.amount
+          amount: resData.data.amount,
+          payoutId: resData.data.id
         }
       }
     } catch (error) {

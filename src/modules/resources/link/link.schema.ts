@@ -10,6 +10,18 @@ export const LinkSchema = new mongoose.Schema(
     callbackUrl: {
       type: String,
       required: true
+    },
+    paymentMethodId: {
+      type: String,
+      required: false
+    },
+    paymentRequestId: {
+      type: String,
+      required: false
+    },
+    payoutId: {
+      type: String,
+      required: false
     }
   },
   {

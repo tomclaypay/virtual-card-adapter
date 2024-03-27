@@ -100,10 +100,6 @@ export class VirtualInternalsService implements OnModuleInit {
   async createVirtualPaymentOrder(
     createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
   ) {
-    await this.linkService.createLink({
-      callbackUrl: createVirtualPaymentOrderDto.callbackUrl,
-      ref: createVirtualPaymentOrderDto.referenceId
-    })
     const createdVirtualOrderData =
       await this.virtualAdaptersService.createVirtualPaymentOrder(
         createVirtualPaymentOrderDto.amount,
@@ -122,14 +118,17 @@ export class VirtualInternalsService implements OnModuleInit {
       )
     }
 
+    await this.linkService.createLink({
+      callbackUrl: createVirtualPaymentOrderDto.callbackUrl,
+      ref: createVirtualPaymentOrderDto.referenceId,
+      paymentMethodId: createdVirtualOrderData.data.paymentMethodId,
+      paymentRequestId: createdVirtualOrderData.data.paymentRequestId
+    })
+
     return createdVirtualOrderData.data
   }
 
   async createPayout(createPayoutOrderDto: CreatePayoutOrderDto) {
-    await this.linkService.createLink({
-      callbackUrl: createPayoutOrderDto.callbackUrl,
-      ref: createPayoutOrderDto.referenceId
-    })
     const createdPayoutOrderData =
       await this.virtualAdaptersService.createPayout(
         createPayoutOrderDto.amount,
@@ -147,6 +146,12 @@ export class VirtualInternalsService implements OnModuleInit {
         HttpStatus.BAD_REQUEST
       )
     }
+
+    await this.linkService.createLink({
+      callbackUrl: createPayoutOrderDto.callbackUrl,
+      ref: createPayoutOrderDto.referenceId,
+      payoutId: createdPayoutOrderData.data.payoutId
+    })
 
     return createdPayoutOrderData.data
   }
