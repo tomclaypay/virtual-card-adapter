@@ -33,7 +33,12 @@ export class VirtualWebhooksService {
 
       console.log('data', data)
       console.log('webhookPrivateKey', this.webhookPrivateKey)
-      const responseSignature = signData(this.webhookPrivateKey, data)
+      const responseSignature = signData(
+        '-----BEGIN RSA PRIVATE KEY-----\n' +
+          this.webhookPrivateKey +
+          '\n-----END RSA PRIVATE KEY-----',
+        data
+      )
       await this.sendCallback(link.callbackUrl, {
         ...handleVirtualWebhookDto,
         responseSignature: responseSignature
