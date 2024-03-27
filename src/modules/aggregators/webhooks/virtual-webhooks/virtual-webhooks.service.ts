@@ -34,7 +34,7 @@ export class VirtualWebhooksService {
       const responseSignature = await signData(this.webhookPrivateKey, data)
       await this.sendCallback(link.callbackUrl, {
         ...handleVirtualWebhookDto,
-        responseSignature: responseSignature
+        responseSignature: Buffer.from(responseSignature).toString('base64')
       })
       return {
         isSucceed: true,
@@ -65,6 +65,8 @@ export class VirtualWebhooksService {
             body: JSON.stringify(data),
             timeout: 10000
           })
+          console.log('data', data)
+          console.log('res', resData)
 
           if (resData.ok) {
             // await this.linkService.deleteLink(data.data['reference_id'])
