@@ -324,17 +324,13 @@ export class VirtualAdaptersService implements OnModuleInit {
         throw new Error(resData.msg)
       }
 
-      const bank = await this.getAvailableVirtualAccountBank(
-        resData.data.payment_method.virtual_account.channel_code
-      )
-
       return {
         isSucceed: true,
         msg: 'Succeed',
         data: {
           transCode: resData.data.reference_id,
           bankCode: resData.data.payment_method.virtual_account.channel_code,
-          bankName: bank.name,
+          bankName: resData.data.payment_method.virtual_account.channel_code,
           bankAccountNo:
             resData.data.payment_method.virtual_account.channel_properties
               .virtual_account_number,

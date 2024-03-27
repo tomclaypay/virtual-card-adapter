@@ -16,6 +16,7 @@ export class VirtualWebhooksService {
 
   async handleVirtualWebhook(handleVirtualWebhookDto: HandleVirtualWebhookDto) {
     try {
+      console.log('handleVirtualWebhook', handleVirtualWebhookDto)
       const link = await this.linkService.getLink(
         handleVirtualWebhookDto.data['reference_id']
       )
