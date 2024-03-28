@@ -10,8 +10,10 @@ import {
 import { ApiHeader, ApiTags } from '@nestjs/swagger'
 import { VirtualInternalsService } from './virtual-internals.service'
 import {
+  CreatePayoutOrderDto,
   CreateVirtualCollectCashOrderDto,
   CreateVirtualPayCashOrderDto,
+  CreateVirtualPaymentOrderDto,
   GetVirtualOrderInfoDto,
   GetVirtualPayCashOrderInfoDto
 } from './dto/request.dto'
@@ -54,6 +56,24 @@ export class VirtualInternalsController {
     return this.virtualInternalsService.createVirtualPayCashOrder(
       createVirtualPayCashOrderDto
     )
+  }
+
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(ApiKeyAuthGuard)
+  @Post('create-payment-order')
+  async createVirtualPaymentOrder(
+    @Body() createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
+  ) {
+    return this.virtualInternalsService.createVirtualPaymentOrder(
+      createVirtualPaymentOrderDto
+    )
+  }
+
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(ApiKeyAuthGuard)
+  @Post('create-payout')
+  async createPayout(@Body() createPayoutOrderDto: CreatePayoutOrderDto) {
+    return this.virtualInternalsService.createPayout(createPayoutOrderDto)
   }
 
   @UsePipes(new ValidationPipe({ transform: true }))

@@ -34,3 +34,37 @@ export function generateRandomCode(prefixCode: string, suffixCode: string) {
   const uuid = randomInt(100000, 999999)
   return `${prefixCode}${uuid.toString()}${suffixCode}`
 }
+
+export function generateVietQRURL(
+  bankCode: string,
+  accountNumber: string,
+  amount: number,
+  accountName: string
+) {
+  switch (bankCode) {
+    case 'PV':
+      bankCode = 'PVCB'
+      break
+    case 'WOORI':
+      bankCode = 'WVN'
+      break
+    case 'VIETCAPITAL':
+      bankCode = 'VCCB'
+      break
+    default:
+      break
+  }
+  const vietQRBaseUrl = 'https://img.vietqr.io/image/'
+  const vietQRUrl =
+    vietQRBaseUrl +
+    bankCode +
+    '-' +
+    accountNumber +
+    '-print.png' +
+    '?amount=' +
+    amount +
+    '&accountName=' +
+    accountName
+
+  return vietQRUrl
+}

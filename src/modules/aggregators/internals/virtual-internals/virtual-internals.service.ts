@@ -5,17 +5,21 @@ import {
   OnModuleInit
 } from '@nestjs/common'
 import {
+  CreatePayoutOrderDto,
   CreateVirtualCollectCashOrderDto,
   CreateVirtualPayCashOrderDto,
+  CreateVirtualPaymentOrderDto,
   GetVirtualOrderInfoDto,
   GetVirtualPayCashOrderInfoDto
 } from './dto/request.dto'
 import { VirtualAdaptersService } from '@/modules/adapters/virtual-adapters/virtual-adapters.service'
+import { LinkService } from '@/modules/resources/link/link.service'
 
 @Injectable()
 export class VirtualInternalsService implements OnModuleInit {
   constructor(
-    private readonly virtualAdaptersService: VirtualAdaptersService
+    private readonly virtualAdaptersService: VirtualAdaptersService,
+    private readonly linkService: LinkService
   ) {}
 
   async onModuleInit() {
@@ -91,6 +95,65 @@ export class VirtualInternalsService implements OnModuleInit {
     }
 
     return createdVirtualOrderData.data
+  }
+  //Xendit
+  async createVirtualPaymentOrder(
+    createVirtualPaymentOrderDto: CreateVirtualPaymentOrderDto
+  ) {
+    const createdVirtualOrderData =
+      await this.virtualAdaptersService.createVirtualPaymentOrder(
+        createVirtualPaymentOrderDto.amount,
+        createVirtualPaymentOrderDto.currency,
+        createVirtualPaymentOrderDto.customerId,
+        createVirtualPaymentOrderDto.referenceId,
+        createVirtualPaymentOrderDto.extraInfo,
+        createVirtualPaymentOrderDto.channelCode,
+        createVirtualPaymentOrderDto.virtualAccountName
+      )
+
+    if (!createdVirtualOrderData.isSucceed) {
+      throw new HttpException(
+        createdVirtualOrderData.msg,
+        HttpStatus.BAD_REQUEST
+      )
+    }
+
+    await this.linkService.createLink({
+      callbackUrl: createVirtualPaymentOrderDto.callbackUrl,
+      ref: createVirtualPaymentOrderDto.referenceId,
+      paymentMethodId: createdVirtualOrderData.data.paymentMethodId,
+      paymentRequestId: createdVirtualOrderData.data.paymentRequestId
+    })
+
+    return createdVirtualOrderData.data
+  }
+
+  async createPayout(createPayoutOrderDto: CreatePayoutOrderDto) {
+    const createdPayoutOrderData =
+      await this.virtualAdaptersService.createPayout(
+        createPayoutOrderDto.amount,
+        createPayoutOrderDto.customerId,
+        createPayoutOrderDto.referenceId,
+        createPayoutOrderDto.extraInfo,
+        createPayoutOrderDto.channelCode,
+        createPayoutOrderDto.bankAccountName,
+        createPayoutOrderDto.bankAccountNo
+      )
+
+    if (!createdPayoutOrderData.isSucceed) {
+      throw new HttpException(
+        createdPayoutOrderData.msg,
+        HttpStatus.BAD_REQUEST
+      )
+    }
+
+    await this.linkService.createLink({
+      callbackUrl: createPayoutOrderDto.callbackUrl,
+      ref: createPayoutOrderDto.referenceId,
+      payoutId: createdPayoutOrderData.data.payoutId
+    })
+
+    return createdPayoutOrderData.data
   }
 
   async getPayCashOrderDetail(

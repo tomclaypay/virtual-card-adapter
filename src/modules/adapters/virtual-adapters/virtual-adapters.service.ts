@@ -2,13 +2,17 @@ import { Injectable, OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import fetch from 'node-fetch'
 import { hashMd5Data, verifyData } from '@/utils/crypto'
+import { generateVietQRURL } from '@/utils/common'
+import { find } from 'lodash'
 
 @Injectable()
 export class VirtualAdaptersService implements OnModuleInit {
+  private token = ''
   constructor(private readonly configService: ConfigService) {}
 
   async onModuleInit() {
     console.log('VirtualAdaptersService')
+    this.token = this.configService.get('XENDIT_TOKEN')
   }
 
   async createCollectCashOrder(
@@ -279,7 +283,165 @@ export class VirtualAdaptersService implements OnModuleInit {
       }
     }
   }
+  //Xendit
+  async createVirtualPaymentOrder(
+    amount: number,
+    currency: string,
+    customerId: string,
+    referenceId: string,
+    extraInfo: string,
+    channelCode: string,
+    virtualAccountName: string
+  ) {
+    try {
+      const url = `https://api.xendit.co/payment_requests`
 
+      const payloadData = {
+        amount: amount,
+        currency,
+        customer_id: customerId,
+        reference_id: referenceId,
+        payment_method: {
+          type: 'VIRTUAL_ACCOUNT',
+          reusability: 'ONE_TIME_USE',
+          virtual_account: {
+            channel_code: channelCode,
+            channel_properties: {
+              customer_name: virtualAccountName
+            }
+          }
+        },
+        description: extraInfo || 'extraInfo'
+      }
+
+      const resData = await this.fetchXenditApi(
+        url,
+        JSON.stringify(payloadData)
+      )
+      console.log('resData', resData)
+
+      if (!resData.isSucceed) {
+        throw new Error(resData.msg)
+      }
+
+      return {
+        isSucceed: true,
+        msg: 'Succeed',
+        data: {
+          transCode: resData.data.reference_id,
+          bankCode: resData.data.payment_method.virtual_account.channel_code,
+          bankName: resData.data.payment_method.virtual_account.channel_code,
+          bankAccountNo:
+            resData.data.payment_method.virtual_account.channel_properties
+              .virtual_account_number,
+          bankAccountName:
+            resData.data.payment_method.virtual_account.channel_properties
+              .customer_name,
+          bankTransferContent: resData.data.description,
+          amount: resData.data.amount,
+          viertQr: generateVietQRURL(
+            channelCode,
+            resData.data.payment_method.virtual_account.channel_properties
+              .virtual_account_number,
+            resData.data.amount,
+            virtualAccountName
+          ),
+          paymentRequestId: resData.data.id,
+          paymentMethodId: resData.data.payment_method.id
+        }
+      }
+    } catch (error) {
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
+  async createPayout(
+    amount: number,
+    customerId: string,
+    referenceId: string,
+    extraInfo: string,
+    channelCode: string,
+    bankAccountName: string,
+    bankAccountNo: string
+  ) {
+    try {
+      const url = `https://api.xendit.co/v2/payouts`
+
+      const payloadData = {
+        reference_id: referenceId,
+        channel_code: channelCode,
+        channel_properties: {
+          account_holder_name: bankAccountName,
+          account_number: bankAccountNo
+        },
+        amount,
+        currency: 'VND',
+        description: extraInfo || 'extraInfo'
+      }
+
+      const resData = await this.fetchApi(url, JSON.stringify(payloadData))
+      console.log('resData', resData)
+
+      if (!resData.isSucceed) {
+        throw new Error(resData.msg)
+      }
+
+      return {
+        isSucceed: true,
+        msg: 'Succeed',
+        data: {
+          transCode: resData.data.reference_id,
+          bankCode: resData.data.payment_method.virtual_account.channel_code,
+          bankAccountNo:
+            resData.data.payment_method.virtual_account.channel_properties
+              .virtual_account_number,
+          bankAccountName:
+            resData.data.payment_method.virtual_account.channel_properties
+              .customer_name,
+          bankTransferContent: resData.data.description,
+          amount: resData.data.amount,
+          payoutId: resData.data.id
+        }
+      }
+    } catch (error) {
+      // console.log('createOrder Error', error)
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
+  async getAvailableVirtualAccountBank(code: string) {
+    try {
+      const apiRes = await fetch(
+        'https://api.xendit.co/available_virtual_account_banks',
+        {
+          method: 'GET',
+          headers: {
+            'Content-type': 'application/json',
+            Authorization: 'Basic ' + this.token
+          }
+        }
+      )
+
+      const resData = await apiRes.json()
+
+      if (!resData.isSucceed) {
+        throw new Error(resData.msg)
+      }
+
+      return find(resData.data, (x) => x.code === code)
+    } catch (error) {
+      return {}
+    }
+  }
+  //
   private async fetchApi(url: string, data: string) {
     try {
       const apiRes = await fetch(url, {
@@ -292,6 +454,34 @@ export class VirtualAdaptersService implements OnModuleInit {
 
       const resData = await apiRes.json()
       // console.log('resData', resData)
+
+      return {
+        isSucceed: true,
+        msg: 'succeed',
+        data: resData
+      }
+    } catch (error) {
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
+  private async fetchXenditApi(url: string, data: string) {
+    try {
+      const apiRes = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-type': 'application/json',
+          Authorization: 'Basic ' + this.token
+        },
+        body: data
+      })
+
+      const resData = await apiRes.json()
+      console.log('resData', resData)
 
       return {
         isSucceed: true,

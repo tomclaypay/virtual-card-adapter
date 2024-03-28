@@ -1,4 +1,5 @@
 import {
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -146,6 +147,90 @@ export class CreateVirtualPayCashOrderDto {
   @IsUrl()
   @IsNotEmpty()
   notifyUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  extraInfo?: string
+}
+
+export class CreateVirtualPaymentOrderDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  currency: string
+
+  @ApiProperty()
+  @IsInt()
+  @IsNotEmpty()
+  amount: number
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  customerId: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  referenceId: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  callbackUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  channelCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  virtualAccountName: string
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  extraInfo?: string
+}
+
+export class CreatePayoutOrderDto {
+  @ApiProperty()
+  @IsInt()
+  @IsNotEmpty()
+  amount: number
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  customerId: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  referenceId: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  callbackUrl: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  channelCode: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  bankAccountName: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  bankAccountNo: string
 
   @ApiProperty()
   @IsString()
