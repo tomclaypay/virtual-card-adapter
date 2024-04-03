@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import fetch from 'node-fetch'
 import { hashMd5Data, verifyData } from '@/utils/crypto'
 import { generateVietQRURL } from '@/utils/common'
-import { find } from 'lodash'
+import { find, isEmpty } from 'lodash'
 
 @Injectable()
 export class VirtualAdaptersService implements OnModuleInit {
@@ -299,7 +299,7 @@ export class VirtualAdaptersService implements OnModuleInit {
       const payloadData = {
         amount: amount,
         currency,
-        customer_id: customerId,
+        customer_id: isEmpty(customerId) ? null : customerId,
         reference_id: referenceId,
         payment_method: {
           type: 'VIRTUAL_ACCOUNT',
