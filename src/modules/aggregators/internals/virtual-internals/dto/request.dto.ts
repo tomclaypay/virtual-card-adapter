@@ -167,8 +167,8 @@ export class CreateVirtualPaymentOrderDto {
 
   @ApiProperty()
   @IsString()
-  @IsNotEmpty()
-  customerId: string
+  @IsOptional()
+  customerId?: string
 
   @ApiProperty()
   @IsString()

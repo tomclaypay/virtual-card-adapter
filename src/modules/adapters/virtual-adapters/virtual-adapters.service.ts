@@ -287,7 +287,7 @@ export class VirtualAdaptersService implements OnModuleInit {
   async createVirtualPaymentOrder(
     amount: number,
     currency: string,
-    customerId: string,
+    customerId: string = null,
     referenceId: string,
     extraInfo: string,
     channelCode: string,
