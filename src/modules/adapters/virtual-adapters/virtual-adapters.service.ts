@@ -311,6 +311,7 @@ export class VirtualAdaptersService implements OnModuleInit {
           reusability: 'ONE_TIME_USE',
           virtual_account: {
             channel_code: channelCode,
+            amount: amount,
             channel_properties: {
               customer_name: virtualAccountName
             }
