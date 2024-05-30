@@ -108,7 +108,8 @@ export class VirtualInternalsService implements OnModuleInit {
         createVirtualPaymentOrderDto.referenceId,
         createVirtualPaymentOrderDto.extraInfo,
         createVirtualPaymentOrderDto.channelCode,
-        createVirtualPaymentOrderDto.virtualAccountName
+        createVirtualPaymentOrderDto.virtualAccountName,
+        createVirtualPaymentOrderDto.xenditKey
       )
 
     if (!createdVirtualOrderData.isSucceed) {

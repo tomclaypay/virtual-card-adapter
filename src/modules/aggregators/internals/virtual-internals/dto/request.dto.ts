@@ -168,6 +168,11 @@ export class CreateVirtualPaymentOrderDto {
   @ApiProperty()
   @IsString()
   @IsOptional()
+  xenditKey?: string
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
   customerId?: string
 
   @ApiProperty()

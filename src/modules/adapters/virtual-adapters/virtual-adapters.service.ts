@@ -8,11 +8,15 @@ import { find, isEmpty } from 'lodash'
 @Injectable()
 export class VirtualAdaptersService implements OnModuleInit {
   private token = ''
+  private xenditTokens = ''
+  private xenditKeys = ''
   constructor(private readonly configService: ConfigService) {}
 
   async onModuleInit() {
     console.log('VirtualAdaptersService')
     this.token = this.configService.get('XENDIT_TOKEN')
+    this.xenditTokens = this.configService.get('XENDIT_TOKENS').split(',')
+    this.xenditKeys = this.configService.get('XENDIT_KEYS').split(',')
   }
 
   async createCollectCashOrder(
@@ -291,7 +295,8 @@ export class VirtualAdaptersService implements OnModuleInit {
     referenceId: string,
     extraInfo: string,
     channelCode: string,
-    virtualAccountName: string
+    virtualAccountName: string,
+    xenditKey: string
   ) {
     try {
       const url = `https://api.xendit.co/payment_requests`
@@ -316,7 +321,8 @@ export class VirtualAdaptersService implements OnModuleInit {
 
       const resData = await this.fetchXenditApi(
         url,
-        JSON.stringify(payloadData)
+        JSON.stringify(payloadData),
+        xenditKey
       )
       console.log('resData', resData)
 
@@ -469,13 +475,18 @@ export class VirtualAdaptersService implements OnModuleInit {
     }
   }
 
-  private async fetchXenditApi(url: string, data: string) {
+  private async fetchXenditApi(url: string, data: string, xenditKey: string) {
     try {
+      let xenditKeyIndex = 0
+      if (xenditKey) {
+        xenditKeyIndex = this.xenditKeys.indexOf(xenditKey)
+      }
+
       const apiRes = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-type': 'application/json',
-          Authorization: 'Basic ' + this.token
+          Authorization: 'Basic ' + this.xenditTokens[xenditKeyIndex]
         },
         body: data
       })
