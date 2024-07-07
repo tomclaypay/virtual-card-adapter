@@ -28,3 +28,83 @@ export class HandleVirtualWebhookDto {
   @IsNotEmpty()
   data: Object
 }
+
+export class HandleCreateVAVov5WebhookDto {
+  @ApiProperty()
+  @IsNumber()
+  id: number
+
+  @ApiProperty()
+  @IsNumber()
+  amount: number
+
+  @ApiProperty()
+  @IsString()
+  tranDate: string
+
+  @ApiProperty()
+  @IsString()
+  tranId: string
+
+  @ApiProperty()
+  @IsString()
+  bankId: string
+
+  @ApiProperty()
+  @IsString()
+  accountNumber: string
+
+  @ApiProperty()
+  @IsString()
+  accountName: string
+
+  @ApiProperty()
+  @IsString()
+  description: string
+
+  @ApiProperty()
+  @IsString()
+  vaRequestId: string
+}
+
+export class HandleTransferVov5WebhookDto {
+  @ApiProperty()
+  @IsNumber()
+  id: number
+
+  @ApiProperty()
+  @IsString()
+  requestId: string
+
+  @ApiProperty()
+  @IsString()
+  ftType: string
+
+  @ApiProperty()
+  @IsString()
+  numberOfBeneficiary: string
+
+  @ApiProperty()
+  @IsString()
+  nameOfBeneficiary: string
+
+  @ApiProperty()
+  @IsNumber()
+  amount: number
+
+  @ApiProperty()
+  @IsString()
+  description: string
+
+  @ApiProperty()
+  @IsString()
+  bankId: string
+
+  @ApiProperty()
+  @IsString()
+  refNum: string
+
+  @ApiProperty()
+  @IsNumber()
+  status: number
+}

@@ -11,11 +11,13 @@ import { ApiHeader, ApiTags } from '@nestjs/swagger'
 import { VirtualInternalsService } from './virtual-internals.service'
 import {
   CreatePayoutOrderDto,
+  CreateVAVo5Dto,
   CreateVirtualCollectCashOrderDto,
   CreateVirtualPayCashOrderDto,
   CreateVirtualPaymentOrderDto,
   GetVirtualOrderInfoDto,
-  GetVirtualPayCashOrderInfoDto
+  GetVirtualPayCashOrderInfoDto,
+  TransferVOV5Dto
 } from './dto/request.dto'
 import { ApiKeyAuthGuard } from '@/modules/common/guards/api-key-auth.guard'
 
@@ -85,5 +87,19 @@ export class VirtualInternalsController {
     return this.virtualInternalsService.getPayCashOrderDetail(
       getVirtualPayCashOrderInfoDto
     )
+  }
+  //VOV5
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(ApiKeyAuthGuard)
+  @Post('vov5/create-va')
+  async createVAVov5(@Body() createVAVo5Dto: CreateVAVo5Dto) {
+    return this.virtualInternalsService.createVAVov5(createVAVo5Dto)
+  }
+
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @UseGuards(ApiKeyAuthGuard)
+  @Post('vov5/transfer')
+  async transferVov5(@Body() transferVOV5Dto: TransferVOV5Dto) {
+    return this.virtualInternalsService.transferVov5(transferVOV5Dto)
   }
 }

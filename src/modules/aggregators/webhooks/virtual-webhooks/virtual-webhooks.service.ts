@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import { HandleVirtualWebhookDto } from './dto/request.dto'
+import {
+  HandleCreateVAVov5WebhookDto,
+  HandleTransferVov5WebhookDto,
+  HandleVirtualWebhookDto
+} from './dto/request.dto'
 import { fibonacci, sleep } from '@/utils/common'
 import fetch from 'node-fetch'
 import { LinkService } from '@/modules/resources/link/link.service'
@@ -36,6 +40,7 @@ export class VirtualWebhooksService {
         ...handleVirtualWebhookDto,
         responseSignature: responseSignature
       })
+
       return {
         isSucceed: true,
         msg: 'Succeed',
@@ -50,7 +55,7 @@ export class VirtualWebhooksService {
     }
   }
 
-  private async sendCallback(url: string, data: any) {
+  private async sendCallback(url: string, data: any, refId?: string) {
     const fibs = fibonacci(5)
 
     for (const key in fibs) {
@@ -65,11 +70,13 @@ export class VirtualWebhooksService {
             body: JSON.stringify(data),
             timeout: 10000
           })
-          console.log('data', data)
-          console.log('res', resData)
 
           if (resData.ok) {
-            // await this.linkService.deleteLink(data.data['reference_id'])
+            if (refId) {
+              await this.linkService.deleteLink(refId)
+            } else {
+              await this.linkService.deleteLink(data.data['reference_id'])
+            }
             console.log('Send callback succeed.')
             return
           }
@@ -78,6 +85,82 @@ export class VirtualWebhooksService {
         }
 
         sleep(fib * 1000)
+      }
+    }
+  }
+
+  async handleCreateVAVov5Webhook(
+    handleCreateVAVov5WebhookDto: HandleCreateVAVov5WebhookDto
+  ) {
+    try {
+      console.log('handleCreateVAVov5WebhookDto', handleCreateVAVov5WebhookDto)
+      const link = await this.linkService.getLink(
+        handleCreateVAVov5WebhookDto.vaRequestId
+      )
+      if (!link) {
+        return
+      }
+
+      const responseSignature = await signData(
+        this.webhookPrivateKey,
+        JSON.stringify(handleCreateVAVov5WebhookDto)
+      )
+      await this.sendCallback(
+        link.callbackUrl,
+        {
+          ...handleCreateVAVov5WebhookDto,
+          responseSignature: responseSignature
+        },
+        handleCreateVAVov5WebhookDto.vaRequestId
+      )
+      return {
+        isSucceed: true,
+        msg: 'Succeed',
+        data: {}
+      }
+    } catch (error) {
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
+      }
+    }
+  }
+
+  async handleTransferVov5Webhook(
+    handleTransferVov5WebhookDto: HandleTransferVov5WebhookDto
+  ) {
+    try {
+      console.log('handleTransferVov5WebhookDto', handleTransferVov5WebhookDto)
+      const link = await this.linkService.getLink(
+        handleTransferVov5WebhookDto.requestId
+      )
+      if (!link) {
+        return
+      }
+
+      const responseSignature = await signData(
+        this.webhookPrivateKey,
+        JSON.stringify(handleTransferVov5WebhookDto)
+      )
+      await this.sendCallback(
+        link.callbackUrl,
+        {
+          ...handleTransferVov5WebhookDto,
+          responseSignature: responseSignature
+        },
+        handleTransferVov5WebhookDto.requestId
+      )
+      return {
+        isSucceed: true,
+        msg: 'Succeed',
+        data: {}
+      }
+    } catch (error) {
+      return {
+        isSucceed: false,
+        msg: error.message,
+        data: {}
       }
     }
   }
