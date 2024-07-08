@@ -104,6 +104,9 @@ export class VirtualWebhooksService {
         .createHash('sha256')
         .update(JSON.stringify(handleCreateVAVov5WebhookDto))
         .digest('hex')
+      console.log('dataHash', dataHash)
+      console.log('signature', signature)
+      console.log('vov5PublicKey', this.vov5PublicKey)
       let isSignatureOk = crypto.verify(
         'RSA-SHA256',
         Buffer.from(dataHash),
@@ -158,6 +161,11 @@ export class VirtualWebhooksService {
         .createHash('sha256')
         .update(JSON.stringify(handleTransferVov5WebhookDto))
         .digest('hex')
+
+      console.log('dataHash', dataHash)
+      console.log('signature', signature)
+      console.log('vov5PublicKey', this.vov5PublicKey)
+
       let isSignatureOk = crypto.verify(
         'RSA-SHA256',
         Buffer.from(dataHash),
