@@ -100,6 +100,7 @@ export class VirtualWebhooksService {
       console.log('handleCreateVAVov5WebhookDto', handleCreateVAVov5WebhookDto)
 
       let signature = req.headers['x-signature']
+      console.log('signature', signature)
       const dataHash = crypto
         .createHash('sha256')
         .update(JSON.stringify(handleCreateVAVov5WebhookDto))
@@ -154,7 +155,9 @@ export class VirtualWebhooksService {
     handleTransferVov5WebhookDto: HandleTransferVov5WebhookDto
   ) {
     try {
+      console.log('handleTransferVov5WebhookDto', handleTransferVov5WebhookDto)
       let signature = req.headers['x-signature']
+      console.log('signature')
       const dataHash = crypto
         .createHash('sha256')
         .update(JSON.stringify(handleTransferVov5WebhookDto))
