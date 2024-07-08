@@ -100,7 +100,6 @@ export class VirtualWebhooksService {
       console.log('handleCreateVAVov5WebhookDto', handleCreateVAVov5WebhookDto)
 
       let signature = req.headers['x-signature']
-      console.log('signature', signature)
       const dataHash = crypto
         .createHash('sha256')
         .update(JSON.stringify(handleCreateVAVov5WebhookDto))
@@ -112,10 +111,10 @@ export class VirtualWebhooksService {
         Buffer.from(signature, 'base64url')
       )
 
-      // if (!isSignatureOk) {
-      //   console.log('Invalid signature')
-      //   throw new Error('Invalid signature')
-      // }
+      if (!isSignatureOk) {
+        console.log('Invalid signature')
+        throw new Error('Invalid signature')
+      }
 
       const link = await this.linkService.getLink(
         handleCreateVAVov5WebhookDto.vaRequestId
@@ -157,7 +156,6 @@ export class VirtualWebhooksService {
     try {
       console.log('handleTransferVov5WebhookDto', handleTransferVov5WebhookDto)
       let signature = req.headers['x-signature']
-      console.log('signature')
       const dataHash = crypto
         .createHash('sha256')
         .update(JSON.stringify(handleTransferVov5WebhookDto))
@@ -170,10 +168,10 @@ export class VirtualWebhooksService {
         Buffer.from(signature, 'base64url')
       )
 
-      // if (!isSignatureOk) {
-      //   console.log('Invalid signature')
-      //   throw new Error('Invalid signature')
-      // }
+      if (!isSignatureOk) {
+        console.log('Invalid signature')
+        throw new Error('Invalid signature')
+      }
 
       console.log('handleTransferVov5WebhookDto', handleTransferVov5WebhookDto)
       const link = await this.linkService.getLink(
