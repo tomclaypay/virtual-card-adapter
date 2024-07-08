@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Post,
+  Request,
   UsePipes,
   ValidationPipe
 } from '@nestjs/common'
@@ -32,9 +33,11 @@ export class VirtualWebhooksController {
   @UsePipes(new ValidationPipe({ transform: true }))
   @Post('webhooks/vov5/create-va')
   async handleCreateVAVov5Webhook(
+    @Request() req,
     @Body() handleCreateVAVov5WebhookDto: HandleCreateVAVov5WebhookDto
   ) {
     return this.virtualWebhooksService.handleCreateVAVov5Webhook(
+      req,
       handleCreateVAVov5WebhookDto
     )
   }
@@ -42,9 +45,11 @@ export class VirtualWebhooksController {
   @UsePipes(new ValidationPipe({ transform: true }))
   @Post('webhooks/vov5/transfer')
   async handleVov5Webhook(
+    @Request() req,
     @Body() handleTransferVov5WebhookDto: HandleTransferVov5WebhookDto
   ) {
     return this.virtualWebhooksService.handleTransferVov5Webhook(
+      req,
       handleTransferVov5WebhookDto
     )
   }

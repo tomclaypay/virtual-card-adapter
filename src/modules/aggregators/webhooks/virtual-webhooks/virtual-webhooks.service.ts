@@ -9,10 +9,12 @@ import { fibonacci, sleep } from '@/utils/common'
 import fetch from 'node-fetch'
 import { LinkService } from '@/modules/resources/link/link.service'
 import { signData } from '@/utils/crypto'
+import * as crypto from 'crypto'
 
 @Injectable()
 export class VirtualWebhooksService {
   private webhookPrivateKey = ''
+  private vov5PublicKey = ''
   constructor(
     private readonly configService: ConfigService,
     private linkService: LinkService
@@ -20,6 +22,7 @@ export class VirtualWebhooksService {
 
   async onModuleInit() {
     this.webhookPrivateKey = this.configService.get('WEBHOOK_PRIVATE_KEY')
+    this.vov5PublicKey = this.configService.get('VOV5_PUBLIC_KEY')
   }
 
   async handleVirtualWebhook(handleVirtualWebhookDto: HandleVirtualWebhookDto) {
@@ -90,10 +93,28 @@ export class VirtualWebhooksService {
   }
 
   async handleCreateVAVov5Webhook(
+    req: Request,
     handleCreateVAVov5WebhookDto: HandleCreateVAVov5WebhookDto
   ) {
     try {
       console.log('handleCreateVAVov5WebhookDto', handleCreateVAVov5WebhookDto)
+
+      let signature = req.headers['x-signature']
+      const dataHash = crypto
+        .createHash('sha256')
+        .update(JSON.stringify(handleCreateVAVov5WebhookDto))
+        .digest('hex')
+      let isSignatureOk = crypto.verify(
+        'RSA-SHA256',
+        Buffer.from(dataHash),
+        Buffer.from(this.vov5PublicKey, 'base64'),
+        Buffer.from(signature, 'base64url')
+      )
+
+      if (!isSignatureOk) {
+        console.log('Invalid signature')
+        throw new Error('Invalid signature')
+      }
       const link = await this.linkService.getLink(
         handleCreateVAVov5WebhookDto.vaRequestId
       )
@@ -128,9 +149,27 @@ export class VirtualWebhooksService {
   }
 
   async handleTransferVov5Webhook(
+    req: Request,
     handleTransferVov5WebhookDto: HandleTransferVov5WebhookDto
   ) {
     try {
+      let signature = req.headers['x-signature']
+      const dataHash = crypto
+        .createHash('sha256')
+        .update(JSON.stringify(handleTransferVov5WebhookDto))
+        .digest('hex')
+      let isSignatureOk = crypto.verify(
+        'RSA-SHA256',
+        Buffer.from(dataHash),
+        Buffer.from(this.vov5PublicKey, 'base64'),
+        Buffer.from(signature, 'base64url')
+      )
+
+      if (!isSignatureOk) {
+        console.log('Invalid signature')
+        throw new Error('Invalid signature')
+      }
+
       console.log('handleTransferVov5WebhookDto', handleTransferVov5WebhookDto)
       const link = await this.linkService.getLink(
         handleTransferVov5WebhookDto.requestId
