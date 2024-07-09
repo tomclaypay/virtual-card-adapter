@@ -39,7 +39,7 @@ export class Vov5AdaptersService implements OnModuleInit {
 
       const apiRes: any = await this.configAxios(url, params)
       console.log('resVOV5', apiRes)
-      if (apiRes.isSignatureOk && apiRes.data.ok) {
+      if (apiRes.isSignatureOk && apiRes.data.code === 1) {
         const data = {
           transCode: requestId,
           bankCode: apiRes.data.bankId,
@@ -94,10 +94,9 @@ export class Vov5AdaptersService implements OnModuleInit {
         bankId,
         description
       }
-      console.log('paramsVOV5', params)
       const apiRes: any = await this.configAxios(url, params)
       console.log('resVOV5', apiRes)
-      if (apiRes.isSignatureOk && apiRes.data.ok) {
+      if (apiRes.isSignatureOk && apiRes.data.code === 1) {
         const data = {
           transCode: requestId,
           bankCode: bankId,
@@ -142,7 +141,6 @@ export class Vov5AdaptersService implements OnModuleInit {
           Buffer.from(this.privateKey, 'base64')
         )
         .toString('base64url')
-      console.log('check signature', signature)
       const config = {
         method: 'POST',
         url,
