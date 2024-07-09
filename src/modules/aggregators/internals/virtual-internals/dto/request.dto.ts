@@ -1,5 +1,6 @@
 import {
   IsInt,
+  isNotEmpty,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -241,6 +242,70 @@ export class CreatePayoutOrderDto {
   @IsString()
   @IsOptional()
   extraInfo?: string
+}
+
+export class CreateVAVo5Dto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  requestId: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  nameOfBeneficiary: string
+
+  @ApiProperty()
+  @IsNumber()
+  @IsNotEmpty()
+  amount: number
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+  description?: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  callbackUrl: string
+}
+
+export class TransferVOV5Dto {
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  requestId: string
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  numberOfBeneficiary: string
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  nameOfBeneficiary: string
+
+  @ApiProperty()
+  @IsInt()
+  @IsNotEmpty()
+  amount: number
+
+  @ApiProperty()
+  @IsNotEmpty()
+  @IsString()
+  bankId: string
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  callbackUrl: string
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+  description?: string
 }
 
 export class GetVirtualPayCashOrderInfoDto {

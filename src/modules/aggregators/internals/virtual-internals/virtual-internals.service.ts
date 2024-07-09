@@ -6,20 +6,24 @@ import {
 } from '@nestjs/common'
 import {
   CreatePayoutOrderDto,
+  CreateVAVo5Dto,
   CreateVirtualCollectCashOrderDto,
   CreateVirtualPayCashOrderDto,
   CreateVirtualPaymentOrderDto,
   GetVirtualOrderInfoDto,
-  GetVirtualPayCashOrderInfoDto
+  GetVirtualPayCashOrderInfoDto,
+  TransferVOV5Dto
 } from './dto/request.dto'
 import { VirtualAdaptersService } from '@/modules/adapters/virtual-adapters/virtual-adapters.service'
 import { LinkService } from '@/modules/resources/link/link.service'
+import { Vov5AdaptersService } from '@/modules/adapters/vov5-adapters/vov5-adapters.service'
 
 @Injectable()
 export class VirtualInternalsService implements OnModuleInit {
   constructor(
     private readonly virtualAdaptersService: VirtualAdaptersService,
-    private readonly linkService: LinkService
+    private readonly linkService: LinkService,
+    private readonly vov5AdaptersService: Vov5AdaptersService
   ) {}
 
   async onModuleInit() {
@@ -169,5 +173,46 @@ export class VirtualInternalsService implements OnModuleInit {
     )
 
     return orderInfoData
+  }
+  //VOV5
+  async createVAVov5(createVov5Dto: CreateVAVo5Dto) {
+    const createdVAVov5Data = await this.vov5AdaptersService.createOrderVA(
+      createVov5Dto.nameOfBeneficiary,
+      createVov5Dto.requestId,
+      createVov5Dto.amount,
+      createVov5Dto.description
+    )
+    if (!createdVAVov5Data.isSucceed) {
+      throw new HttpException(createdVAVov5Data.msg, HttpStatus.BAD_REQUEST)
+    }
+
+    await this.linkService.createLink({
+      callbackUrl: createVov5Dto.callbackUrl,
+      ref: createVov5Dto.requestId
+    })
+
+    return createdVAVov5Data.data
+  }
+
+  async transferVov5(transferVOV5Dto: TransferVOV5Dto) {
+    const transferVov5Data = await this.vov5AdaptersService.transferVA(
+      transferVOV5Dto.requestId,
+      transferVOV5Dto.bankId,
+      transferVOV5Dto.numberOfBeneficiary,
+      transferVOV5Dto.nameOfBeneficiary,
+      transferVOV5Dto.amount,
+      transferVOV5Dto.description
+    )
+
+    if (!transferVov5Data.isSucceed) {
+      throw new HttpException(transferVov5Data.msg, HttpStatus.BAD_REQUEST)
+    }
+
+    await this.linkService.createLink({
+      callbackUrl: transferVOV5Dto.callbackUrl,
+      ref: transferVOV5Dto.requestId
+    })
+
+    return transferVov5Data.data
   }
 }
