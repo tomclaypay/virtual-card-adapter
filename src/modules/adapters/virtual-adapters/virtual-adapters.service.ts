@@ -50,10 +50,13 @@ export class VirtualAdaptersService implements OnModuleInit {
         extraInfo: extraInfo || 'extraInfo',
         requestSignature: signature
       }
-      // console.log(payloadData)
+      console.log(
+        `payloadData CollectCash ${payloadData.transcode}`,
+        payloadData
+      )
 
       const resData = await this.fetchApi(url, JSON.stringify(payloadData))
-      console.log('resData', resData)
+      console.log(`resData CollectCash ${transCode}`, resData)
 
       if (!resData.isSucceed) {
         throw new Error(resData.msg)
@@ -186,9 +189,9 @@ export class VirtualAdaptersService implements OnModuleInit {
         requestSignature: signature,
         notifyUrl
       }
-
+      console.log(`payloadData Paycash ${payloadData.transcode}`, payloadData)
       const resData = await this.fetchApi(url, JSON.stringify(payloadData))
-      console.log('resData', resData)
+      console.log(`resDataPaycash ${payloadData.transcode}`, resData)
 
       if (!resData.isSucceed) {
         throw new Error(resData.msg)
@@ -325,7 +328,10 @@ export class VirtualAdaptersService implements OnModuleInit {
         JSON.stringify(payloadData),
         xenditKey
       )
-      console.log('resData', resData)
+      console.log(
+        `resData Virtual Payment Xendit ${payloadData.reference_id}`,
+        resData
+      )
 
       if (!resData.isSucceed) {
         throw new Error(resData.msg)
@@ -460,7 +466,6 @@ export class VirtualAdaptersService implements OnModuleInit {
       })
 
       const resData = await apiRes.json()
-      // console.log('resData', resData)
 
       return {
         isSucceed: true,
@@ -493,7 +498,6 @@ export class VirtualAdaptersService implements OnModuleInit {
       })
 
       const resData = await apiRes.json()
-      console.log('resData', resData)
 
       return {
         isSucceed: true,
