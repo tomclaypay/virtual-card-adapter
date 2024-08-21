@@ -51,7 +51,8 @@ export class Vov5AdaptersService implements OnModuleInit {
             apiRes.data.bankId,
             apiRes.data.accountNumber,
             amount,
-            apiRes.data.accountName
+            apiRes.data.accountName,
+            description
           )
         }
         return {

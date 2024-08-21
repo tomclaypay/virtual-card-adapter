@@ -39,7 +39,8 @@ export function generateVietQRURL(
   bankCode: string,
   accountNumber: string,
   amount: number,
-  accountName: string
+  accountName: string,
+  addInfo?: string
 ) {
   switch (bankCode) {
     case 'PV':
@@ -64,7 +65,8 @@ export function generateVietQRURL(
     '?amount=' +
     amount +
     '&accountName=' +
-    accountName
+    accountName +
+    `${addInfo ? `&addInfo=${addInfo}` : ''}`
 
   return vietQRUrl
 }

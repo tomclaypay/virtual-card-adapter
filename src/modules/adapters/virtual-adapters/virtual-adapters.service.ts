@@ -357,7 +357,8 @@ export class VirtualAdaptersService implements OnModuleInit {
             resData.data.payment_method.virtual_account.channel_properties
               .virtual_account_number,
             resData.data.amount,
-            virtualAccountName
+            virtualAccountName,
+            extraInfo
           ),
           paymentRequestId: resData.data.id,
           paymentMethodId: resData.data.payment_method.id
