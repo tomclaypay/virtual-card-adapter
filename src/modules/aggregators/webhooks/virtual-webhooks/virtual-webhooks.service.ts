@@ -185,25 +185,18 @@ export class VirtualWebhooksService {
         this.webhookPrivateKey,
         JSON.stringify(handleTransferVov5WebhookDto)
       )
-      await this.sendCallback(
-        link.callbackUrl,
-        {
-          ...handleTransferVov5WebhookDto,
-          responseSignature: responseSignature
-        },
-        handleTransferVov5WebhookDto.requestId
-      )
-      return {
-        isSucceed: true,
-        msg: 'Succeed',
-        data: {}
+      if (handleTransferVov5WebhookDto.status === 8) {
+        await this.sendCallback(
+          link.callbackUrl,
+          {
+            ...handleTransferVov5WebhookDto,
+            responseSignature: responseSignature
+          },
+          handleTransferVov5WebhookDto.requestId
+        )
       }
     } catch (error) {
-      return {
-        isSucceed: false,
-        msg: error.message,
-        data: {}
-      }
+      console.log('error handleTransferVov5Webhook :>> ', error.message)
     }
   }
 }
