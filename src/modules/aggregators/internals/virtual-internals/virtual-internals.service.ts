@@ -30,6 +30,10 @@ export class VirtualInternalsService implements OnModuleInit {
     console.log('VirtualInternalsService')
   }
 
+  async checkHealth() {
+    return { status: 'ok' }
+  }
+
   async getVirtualOrderDetail(getVirtualOrderInfoDto: GetVirtualOrderInfoDto) {
     console.log(getVirtualOrderInfoDto)
     const orderInfoData =

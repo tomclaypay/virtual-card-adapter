@@ -102,4 +102,15 @@ export class VirtualInternalsController {
   async transferVov5(@Body() transferVOV5Dto: TransferVOV5Dto) {
     return this.virtualInternalsService.transferVov5(transferVOV5Dto)
   }
+
+
+
+  //
+
+  @UsePipes(new ValidationPipe({ transform: true }))
+  @Get('check-health')
+  async checkHealth() {
+    return this.virtualInternalsService.checkHealth()
+  }
+
 }
