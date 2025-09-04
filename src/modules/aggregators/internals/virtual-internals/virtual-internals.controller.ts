@@ -108,7 +108,7 @@ export class VirtualInternalsController {
   //
 
   @UsePipes(new ValidationPipe({ transform: true }))
-  @Get('check-health')
+  @Get('health-check')
   async checkHealth() {
     return this.virtualInternalsService.checkHealth()
   }
