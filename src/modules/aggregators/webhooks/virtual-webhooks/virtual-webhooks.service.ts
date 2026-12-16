@@ -21,7 +21,7 @@ export class VirtualWebhooksService {
   ) {}
 
   async onModuleInit() {
-    this.webhookPrivateKey = this.configService.get('WEBHOOK_PRIVATE_KEY')
+    this.webhookPrivateKey = this.configService.get('VOV5_PRIVATE_KEY')
     this.vov5PublicKey = this.configService.get('VOV5_PUBLIC_KEY')
   }
 
